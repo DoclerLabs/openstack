@@ -34,9 +34,9 @@
   notify: restart pacemaker
 
 - name: check if there's an existing authkey
-  local_action:
-    module: stat
+  stat:
     path: workdir/authkey
+  delegate_to: localhost
   become: False
   register: authkey_result
 

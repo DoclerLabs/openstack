@@ -27,7 +27,7 @@ gnocchi_swift_key: "{{ gnocchi_admin_password }}"
 gnocchi_swift_project_name: "{{ gnocchi_project_name }}"
 gnocchi_swift_project_domain_name: "{{ gnocchi_project_domain_name }}"
 
-gnocchi_metricd_workers: "{{ (ansible_processor_vcpus + 1) // 2 }}"
+gnocchi_metricd_workers: "{{ (ansible_facts['processor_vcpus'] + 1) // 2 }}"
 #Number of workers to run during adding new measures for pre-aggregation
 #needs. Due to the Python GIL, 1 is usually faster, unless you have high
 #latency I/O

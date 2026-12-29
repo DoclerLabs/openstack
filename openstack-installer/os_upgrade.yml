@@ -1,5 +1,55 @@
 ---
 
 - import_playbook: checksecrets.yml
+
+- hosts:
+    - neutron_controller
+    - neutron_l3
+    - neutron_l2
+    - neutron_compute
+  gather_facts: False
+  max_fail_percentage: 0
+  tasks:
+    - name: check for a running or enabled linuxbridge agent
+      shell: systemctl is-active -q neutron-linuxbridge-agent || systemctl is-enabled -q neutron-linuxbridge-agent
+      register: linuxbridge_agent
+      changed_when: False
+      failed_when: False
+      check_mode: no
+
+    - name: check if linuxbridge is used
+      set_fact:
+        linuxbridge_used: "{{ linuxbridge_agent.rc == 0 or 'linuxbridge' in neutron_physical_interface_drivers | default([neutron_physical_interface_driver | default('')]) }}"
+
+    - name: collect the hosts using linuxbridge
+      set_fact:
+        linuxbridge_hosts: "{{ ansible_play_hosts | select('in', hostvars | dict2items | selectattr('value.linuxbridge_used', 'defined') | selectattr('value.linuxbridge_used') | map(attribute='key') | list) | list }}"
+      run_once: True
+
+    - name: warn about the hosts using linuxbridge
+      debug:
+        msg:
+          - "WARNING: linuxbridge is used on: {{ linuxbridge_hosts | join(', ') }}"
+          - "Neutron has removed the linuxbridge driver in Epoxy, the instances on these hosts will lose their network."
+          - "Convert them to openvswitch with the caracal branch first, see docs/upgrade.rst."
+          - "Type 'yes' and press Enter to continue anyway, anything else stops the upgrade."
+      run_once: True
+      when: linuxbridge_hosts | length > 0
+
+    - name: ask for confirmation when linuxbridge is used
+      pause:
+        prompt: "Type 'yes' to continue anyway"
+      register: linuxbridge_confirm
+      run_once: True
+      when: linuxbridge_hosts | length > 0
+
+    - name: stop the upgrade when it is not confirmed
+      fail:
+        msg: "Upgrade stopped, linuxbridge is used on: {{ linuxbridge_hosts | join(', ') }}"
+      run_once: True
+      when:
+        - linuxbridge_hosts | length > 0
+        - linuxbridge_confirm.user_input | default('') | lower != 'yes'
+
 - import_playbook: os_controller_upgrade.yml
 - import_playbook: os_compute_upgrade.yml

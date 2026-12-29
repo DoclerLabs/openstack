@@ -1,15 +1,21 @@
 [mysqld]
 # Path to Galera library
-wsrep_provider=/usr/lib/galera4/libgalera_smm.so
+wsrep_provider={{ galera_params.wsrep_provider }}
 
+{% if galera_version is version('8.4', '<') %}
 # In order for Galera to work correctly binlog format should be ROW
 binlog_format=ROW
 
+{% endif %}
 # MyISAM storage engine has only experimental support
 default_storage_engine=InnoDB
 
 # Slave thread to use
+{% if galera_version is version('8.0', '<') %}
 wsrep_slave_threads= 8
+{% else %}
+wsrep_applier_threads=8
+{% endif %}
 
 wsrep_log_conflicts
 
@@ -27,3 +33,10 @@ pxc_strict_mode=ENFORCING
 
 # SST method
 wsrep_sst_method=xtrabackup-v2
+
+{% if galera_version is version('8.0', '<') %}
+#Authentication for SST method
+wsrep_sst_auth="wsrep:{{ galera_wsrep_password }}"
+{% else %}
+pxc_encrypt_cluster_traffic=OFF
+{% endif %}

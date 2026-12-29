@@ -256,7 +256,7 @@ foreach (@hastats) {
     if (@no_proxies) { next if grep {$data[$pxname] eq $_} @no_proxies; };
 
     # Is session limit enforced?
-    if ($data[$slim]) {
+    if ($data[$slim] && $data[$svname] ne 'BACKEND') {
         $perfdata .= sprintf "%s-%s=%u;%u;%u;0;%u;", $data[$pxname], $data[$svname], $data[$scur], $swarn * $data[$slim] / 100, $scrit * $data[$slim] / 100, $data[$slim];
 
         # Check current session # against limit

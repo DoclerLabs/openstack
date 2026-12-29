@@ -15,9 +15,9 @@
     mode: 0755
 
 - name: check existing ring files
-  local_action:
-    module: stat
+  stat:
     path: workdir/{{ item }}
+  delegate_to: localhost
   become: False
   register: ring_result
   with_items:

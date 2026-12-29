@@ -10,8 +10,8 @@ cloudkitty_domain_name: "{{ keystone_domain_name }}"
 cloudkitty_project_domain_name: "{{ keystone_service_project_domain_name | default(keystone_domain_name) }}"
 cloudkitty_project_name: "{{ keystone_service_project_name | default('service') }}"
 
-cloudkitty_api_workers: "{{ (ansible_processor_vcpus + 1) // 2 }}"
-cloudkitty_processor_workers: "{{ (ansible_processor_vcpus + 1) // 2 }}"
+cloudkitty_api_workers: "{{ (ansible_facts['processor_vcpus'] + 1) // 2 }}"
+cloudkitty_processor_workers: "{{ (ansible_facts['processor_vcpus'] + 1) // 2 }}"
 
 cloudkitty_notifications: "{{ notifications_enable | default(False) }}"
 

@@ -1,5 +1,13 @@
 ---
 
+- name: detect the Percona XtraDB Cluster version
+  include_tasks:
+    file: detect.yml
+    apply:
+      tags: config
+  when: galera_params is not defined
+  tags: config
+
 - name: ensure mysql group exists
   group:
     name: mysql
@@ -23,36 +31,39 @@
     mode: 0750
     state: directory
 
-- name: download percona-release
-  get_url:
-    dest: /root/percona-release_latest.generic_all.deb
-    url: https://repo.percona.com/apt/percona-release_latest.generic_all.deb
+- name: mask the Percona telemetry agent unless telemetry is enabled
+  file:
+    src: "{{ omit if galera_telemetry | bool else '/dev/null' }}"
+    path: /etc/systemd/system/percona-telemetry-agent.service
+    state: "{{ 'absent' if galera_telemetry | bool else 'link' }}"
+  register: galera_telemetry_mask
 
-- name: install percona-release
-  apt:
-    deb: /root/percona-release_latest.generic_all.deb
-
-- name: enable percona repos
-  command: percona-release enable "{{ item }}" release
-  with_items:
-    - pxc-84-lts
+- name: stop the Percona telemetry agent if it was installed before
+  command: systemctl stop percona-telemetry-agent
+  when:
+    - not galera_telemetry | bool
+    - galera_telemetry_mask is changed
+    - "'percona-telemetry-agent' in ansible_facts.packages"
 
 - name: install galera packages
   apt:
     name:
-    - percona-xtrabackup
-    - percona-xtradb-cluster
+    - "{{ galera_params.backup_package }}"
+    - "{{ galera_params.server_package }}"
     - socat
     - xinetd
-    - python3-mysqldb
+    - "{{ galera_params.python_package }}"
+  environment:
+    PERCONA_TELEMETRY_DISABLE: "{{ '0' if galera_telemetry | bool else '1' }}"
 
 - name: list pacemaker resources
   command: crm_resource --list
   register: crm_resource_list
   changed_when: False
+  tags: config
 
 - name: check if galera is already configured
-  command: grep -q wsrep_cluster_address /etc/mysql/mysql.conf.d/wsrep.cnf
+  command: grep -q wsrep_cluster_address {{ mysql_conf_dir }}/wsrep.cnf
   register: galera_stat
   failed_when: False
   changed_when: False
@@ -63,13 +74,43 @@
     state: stopped
   when: galera_stat.rc != 1
 
+- name: ensure the galera configuration directory exists
+  file:
+    dest: "{{ mysql_conf_dir }}"
+    state: directory
+  when: galera_version is version('8.0', '>=')
+  tags: config
+
+- name: ensure the galera configuration directory is read
+  lineinfile:
+    dest: "{{ galera_params.my_cnf }}"
+    regexp: "^!includedir {{ mysql_conf_dir }}/?$"
+    line: "!includedir {{ mysql_conf_dir }}/"
+  when: galera_version is version('8.0', '>=')
+  tags: config
+
 - name: install mysqld.cnf
   template:
     src: mysqld.cnf.j2
-    dest: /etc/mysql/mysql.conf.d/mysqld.cnf
+    dest: "{{ mysql_conf_dir }}/mysqld.cnf"
     owner: mysql
     group: root
     mode: 0460
+  tags: config
+
+- name: ensure link to /etc/alternatives/my.cnf
+  file:
+    src: /etc/alternatives/my.cnf
+    path: /etc/mysql/my.cnf
+    state: link
+    force: yes
+  tags: config
+
+- name: ensure the alternatives system uses the my.cnf of the installed version
+  alternatives:
+    name: my.cnf
+    path: "{{ galera_params.my_cnf }}"
+  tags: config
 
 - name: ensure mysql is running if not configured yet
   service:
@@ -92,6 +133,15 @@
     - '%'
   when: galera_stat.rc != 1
 
+- name: create wsrep user
+  mysql_user:
+    name: wsrep
+    password: "{{ galera_wsrep_password }}"
+    priv: "*.*:ALL"
+    login_user: root
+    login_password: "{{ mysql_root_password }}"
+  when: galera_stat.rc != 1 and galera_version is version('8.0', '<')
+
 - name: create clustercheck user
   mysql_user:
     name: clustercheck
@@ -107,40 +157,15 @@
     state: stopped
   when: galera_stat.rc != 1
 
-- name: fetch certificates
-  fetch:
-    src: /var/lib/mysql/{{ item }}
-    dest: workdir/mysql-{{ item }}
-    flat: True
-  when: inventory_hostname == groups['galera'][0]
-  with_items:
-    - ca-key.pem
-    - ca.pem
-    - server-key.pem
-    - server-cert.pem
-
-- name: distribute the certificates
-  copy:
-    src: workdir/mysql-{{ item }}
-    dest: /var/lib/mysql/{{ item }}
-    owner: mysql
-    group: mysql
-    mode: 0400
-  when: inventory_hostname != groups['galera'][0]
-  with_items:
-    - ca-key.pem
-    - ca.pem
-    - server-key.pem
-    - server-cert.pem
-
 - name: install wsrep.cnf
   template:
     src: wsrep.cnf.j2
-    dest: /etc/mysql/mysql.conf.d/wsrep.cnf
+    dest: "{{ mysql_conf_dir }}/wsrep.cnf"
     owner: mysql
     group: root
     mode: 0460
   notify: cleanup galera resource
+  tags: config
 
 - name: install /etc/my.cnf
   template:
@@ -149,6 +174,7 @@
     owner: root
     group: root
     mode: 0640
+  tags: config
 
 - name: install galera OCF script
   copy:
@@ -180,7 +206,7 @@
           timeout: "120"
           interval: "0"
         promote:
-           timeout: "300"
+           timeout: "1800"
            interval: "0"
         demote:
            timeout: "120"
@@ -247,6 +273,7 @@
   service:
     name: mysql
     enabled: no
+  tags: config
 
 - name: add mysqlchk to /etc/services
   lineinfile:
@@ -261,7 +288,7 @@
     dest: /etc/xinetd.d/mysqlchk
     owner: root
     group: root
-    mode: 640
+    mode: 0640
   notify: restart xinetd
 
 - name: ensure xinetd is running

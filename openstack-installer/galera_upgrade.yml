@@ -4,14 +4,25 @@
   become: True
   max_fail_percentage: 0
   roles:
-    - apt
+    - role: apt
+      apt_extra_repos: "{{ galera_apt_repos }}"
   pre_tasks:
     - name: check for Ansible version > 2.0.1
-      local_action:
-        module: assert
-        that: "{{ ansible_version.string is version_compare('2.0.1', '>=') }}"
+      assert:
+        that: ansible_version.string is version_compare('2.0.1', '>=')
+      delegate_to: localhost
       run_once: True
       become: False
+
+    - name: detect the Percona XtraDB Cluster version
+      include_role:
+        name: galera
+        tasks_from: detect
+
+    - name: remove the repositories of the other Percona XtraDB Cluster versions
+      include_role:
+        name: galera
+        tasks_from: repos
 
 - hosts: galera
   become: True
@@ -40,9 +51,11 @@
       - name: upgrade packages
         apt:
           name:
-            - percona-xtrabackup-24
-            - percona-xtradb-cluster-server-5.7
+            - "{{ galera_params.backup_package }}"
+            - "{{ galera_params.server_package }}"
           state: latest
+        environment:
+          PERCONA_TELEMETRY_DISABLE: "{{ '0' if galera_telemetry | default(False) | bool else '1' }}"
 
       always:
 

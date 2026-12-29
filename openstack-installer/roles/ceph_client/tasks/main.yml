@@ -43,7 +43,7 @@
 - name: create ceph user
   command: "ceph --cluster {{ item.cluster_name | default('ceph') }} auth get-or-create client.{{ item.user }} {{ item.rights }}"
   register: ceph_auth
-  delegate_to: "{{ item.monitors[0] }}"
+  delegate_to: "{{ item.monitors | first | default(inventory_hostname) }}"
   run_once: True
   with_items: "{{ ceph_users }}"
   when: not item.key
@@ -66,4 +66,4 @@
     group: "{{ item.keyring_group | default('root') }}"
     mode: 0440
   with_items: "{{ ceph_users }}"
-  when: item.keyring_owner is defined and item.key
+  when: item.keyring_owner is defined and item.key | default('', true) | length > 0

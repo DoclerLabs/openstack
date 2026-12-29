@@ -7,9 +7,9 @@
     - apt
   pre_tasks:
     - name: check for Ansible version > 2.0.1
-      local_action:
-        module: assert
-        that: "{{ ansible_version.string is version_compare('2.0.1', '>=') }}"
+      assert:
+        that: ansible_version.string is version_compare('2.0.1', '>=')
+      delegate_to: localhost
       run_once: True
       become: False
 

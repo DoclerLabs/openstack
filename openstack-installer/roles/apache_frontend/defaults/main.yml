@@ -11,7 +11,7 @@ apache_proxy_preserve_http_auth: False
 apache_proxy_nokeepalive: False
 apache_configure_certificate_chain: False
 apache_oidc: False
-apache_processes: "{{ (ansible_processor_vcpus + 1) // 2 }}"
+apache_processes: "{{ (ansible_facts['processor_vcpus'] + 1) // 2 }}"
 apache_threads: 2
 apache_group: www-data
 apache_proxyprotocol: False

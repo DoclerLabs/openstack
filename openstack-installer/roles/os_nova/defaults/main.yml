@@ -14,9 +14,9 @@ nova_domain_name: "{{ keystone_domain_name }}"
 nova_project_domain_name: "{{ keystone_service_project_domain_name | default(keystone_domain_name) }}"
 nova_project_name: "{{ keystone_service_project_name | default('service') }}"
 
-nova_api_workers: "{{ (ansible_processor_vcpus + 1) // 2 }}"
-nova_metadata_workers: "{{ (ansible_processor_vcpus + 1) // 2 }}"
-nova_conductor_workers: "{{ (ansible_processor_vcpus + 1) // 2 }}"
+nova_api_workers: "{{ (ansible_facts['processor_vcpus'] + 1) // 2 }}"
+nova_metadata_workers: "{{ (ansible_facts['processor_vcpus'] + 1) // 2 }}"
+nova_conductor_workers: "{{ (ansible_facts['processor_vcpus'] + 1) // 2 }}"
 nova_rabbit_qos_prefetch_count: 1
 rabbitmq_quorum_queues: False
 
@@ -116,7 +116,7 @@ nova_serialconsole_base_url: "{{ nova_console_ssl | ternary('wss','ws') }}://{{ 
 nova_serialconsole_port_range: "10000:20000"
 nova_console_keymap: en-us
 
-neutron_physical_interface_driver: linuxbridge
+neutron_physical_interface_driver: openvswitch
 neutron_physical_interface_drivers:
   - "{{ neutron_physical_interface_driver }}"
 neutron_mtu: 0

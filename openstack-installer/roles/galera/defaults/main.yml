@@ -7,7 +7,75 @@ mysql_sock_file: /var/run/mysqld/mysqld.sock
 mysql_pid_file: /var/run/mysqld/mysqld.pid
 mysql_log_error: /var/log/mysql/error.log
 mysql_datadir: /var/lib/mysql
+mysql_conf_dir: /etc/mysql/percona-xtradb-cluster.conf.d
 
 mysql_syslog_use: "{{ syslog_use | default(False) }}"
 syslog_remote_syslog:
 syslog_use_mongodb: False
+
+# The Percona XtraDB Cluster version is detected from the installed packages
+# (see tasks/detect.yml), so a cluster upgraded by hand is picked up without
+# touching the configuration. This is only used when nothing is installed yet.
+galera_default_version: '8.4'
+
+# Package names the installed version is detected from, most specific first.
+galera_server_packages:
+  - percona-xtradb-cluster-server-5.7
+  - percona-xtradb-cluster-server
+
+galera_telemetry: False
+
+galera_apt_key: 9334A25F8507EFA5
+galera_apt_keyserver: https://keyserver.ubuntu.com
+
+# Everything that differs between the supported major versions
+galera_versions:
+  '5.7':
+    my_cnf: /etc/mysql/percona-xtradb-cluster.cnf
+    server_package: percona-xtradb-cluster-server-5.7
+    backup_package: percona-xtrabackup-24
+    python_package: python3-mysqldb
+    wsrep_provider: /usr/lib/galera3/libgalera_smm.so
+    repos:
+      - name: percona
+        repo: "http://repo.percona.com/apt {{ ansible_facts['distribution_release'] }} main"
+        keyserver: "{{ galera_apt_keyserver }}"
+        keyid: "{{ galera_apt_key }}"
+  '8.0':
+    my_cnf: /etc/mysql/mysql.cnf
+    server_package: percona-xtradb-cluster-server
+    backup_package: percona-xtrabackup-80
+    python_package: python3-pymysql
+    wsrep_provider: /usr/lib/galera4/libgalera_smm.so
+    repos:
+      - name: percona-pxc-80
+        repo: "http://repo.percona.com/pxc-80/apt {{ ansible_facts['distribution_release'] }} main"
+        keyserver: "{{ galera_apt_keyserver }}"
+        keyid: "{{ galera_apt_key }}"
+      - name: percona-pxb-80
+        repo: "http://repo.percona.com/pxb-80/apt {{ ansible_facts['distribution_release'] }} main"
+        keyserver: "{{ galera_apt_keyserver }}"
+        keyid: "{{ galera_apt_key }}"
+      - name: percona-telemetry
+        repo: "http://repo.percona.com/telemetry/apt {{ ansible_facts['distribution_release'] }} main"
+        keyserver: "{{ galera_apt_keyserver }}"
+        keyid: "{{ galera_apt_key }}"
+  '8.4':
+    my_cnf: /etc/mysql/mysql.cnf
+    server_package: percona-xtradb-cluster-server
+    backup_package: percona-xtrabackup-84
+    python_package: python3-pymysql
+    wsrep_provider: /usr/lib/galera4/libgalera_smm.so
+    repos:
+      - name: percona-pxc-84-lts
+        repo: "http://repo.percona.com/pxc-84-lts/apt {{ ansible_facts['distribution_release'] }} main"
+        keyserver: "{{ galera_apt_keyserver }}"
+        keyid: "{{ galera_apt_key }}"
+      - name: percona-pxb-84-lts
+        repo: "http://repo.percona.com/pxb-84-lts/apt {{ ansible_facts['distribution_release'] }} main"
+        keyserver: "{{ galera_apt_keyserver }}"
+        keyid: "{{ galera_apt_key }}"
+      - name: percona-telemetry
+        repo: "http://repo.percona.com/telemetry/apt {{ ansible_facts['distribution_release'] }} main"
+        keyserver: "{{ galera_apt_keyserver }}"
+        keyid: "{{ galera_apt_key }}"
