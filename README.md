@@ -39,6 +39,7 @@ Current OpenStack versions supported:
 - Antelope/Ubuntu Jammy        - jammy/antelope branch
 - Bobcat/Ubuntu Jammy          - jammy/bobcat branch
 - Caracal/Ubuntu Jammy/Noble   - caracal branch
+- Epoxy/Ubuntu Noble           - noble/epoxy branch
 
 Integrated Infra components:
 - Pacemaker
