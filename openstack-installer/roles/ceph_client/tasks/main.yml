@@ -66,4 +66,4 @@
     group: "{{ item.keyring_group | default('root') }}"
     mode: 0440
   with_items: "{{ ceph_users }}"
-  when: item.keyring_owner is defined and item.key
+  when: item.keyring_owner is defined and item.key | default('', true) | length > 0

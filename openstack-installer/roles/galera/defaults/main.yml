@@ -38,7 +38,7 @@ galera_versions:
     wsrep_provider: /usr/lib/galera3/libgalera_smm.so
     repos:
       - name: percona
-        repo: "http://repo.percona.com/apt {{ ansible_distribution_release }} main"
+        repo: "http://repo.percona.com/apt {{ ansible_facts['distribution_release'] }} main"
         keyserver: "{{ galera_apt_keyserver }}"
         keyid: "{{ galera_apt_key }}"
   '8.0':
@@ -49,15 +49,15 @@ galera_versions:
     wsrep_provider: /usr/lib/galera4/libgalera_smm.so
     repos:
       - name: percona-pxc-80
-        repo: "http://repo.percona.com/pxc-80/apt {{ ansible_distribution_release }} main"
+        repo: "http://repo.percona.com/pxc-80/apt {{ ansible_facts['distribution_release'] }} main"
         keyserver: "{{ galera_apt_keyserver }}"
         keyid: "{{ galera_apt_key }}"
       - name: percona-pxb-80
-        repo: "http://repo.percona.com/pxb-80/apt {{ ansible_distribution_release }} main"
+        repo: "http://repo.percona.com/pxb-80/apt {{ ansible_facts['distribution_release'] }} main"
         keyserver: "{{ galera_apt_keyserver }}"
         keyid: "{{ galera_apt_key }}"
       - name: percona-telemetry
-        repo: "http://repo.percona.com/telemetry/apt {{ ansible_distribution_release }} main"
+        repo: "http://repo.percona.com/telemetry/apt {{ ansible_facts['distribution_release'] }} main"
         keyserver: "{{ galera_apt_keyserver }}"
         keyid: "{{ galera_apt_key }}"
   '8.4':
@@ -68,14 +68,14 @@ galera_versions:
     wsrep_provider: /usr/lib/galera4/libgalera_smm.so
     repos:
       - name: percona-pxc-84-lts
-        repo: "http://repo.percona.com/pxc-84-lts/apt {{ ansible_distribution_release }} main"
+        repo: "http://repo.percona.com/pxc-84-lts/apt {{ ansible_facts['distribution_release'] }} main"
         keyserver: "{{ galera_apt_keyserver }}"
         keyid: "{{ galera_apt_key }}"
       - name: percona-pxb-84-lts
-        repo: "http://repo.percona.com/pxb-84-lts/apt {{ ansible_distribution_release }} main"
+        repo: "http://repo.percona.com/pxb-84-lts/apt {{ ansible_facts['distribution_release'] }} main"
         keyserver: "{{ galera_apt_keyserver }}"
         keyid: "{{ galera_apt_key }}"
       - name: percona-telemetry
-        repo: "http://repo.percona.com/telemetry/apt {{ ansible_distribution_release }} main"
+        repo: "http://repo.percona.com/telemetry/apt {{ ansible_facts['distribution_release'] }} main"
         keyserver: "{{ galera_apt_keyserver }}"
         keyid: "{{ galera_apt_key }}"

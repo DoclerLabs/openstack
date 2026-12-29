@@ -10,7 +10,7 @@ ironic_domain_name: "{{ keystone_domain_name }}"
 ironic_project_domain_name: "{{ keystone_service_project_domain_name | default(keystone_domain_name) }}"
 ironic_project_name: "{{ keystone_service_project_name | default('service') }}"
 
-ironic_api_workers: "{{ (ansible_processor_vcpus + 1) // 2 }}"
+ironic_api_workers: "{{ (ansible_facts['processor_vcpus'] + 1) // 2 }}"
 
 ironic_deploy_kernel_path: ironic-deploy.kernel
 ironic_deploy_initramfs_path: ironic-deploy.initramfs

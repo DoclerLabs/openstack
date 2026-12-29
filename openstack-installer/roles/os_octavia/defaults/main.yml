@@ -10,7 +10,7 @@ octavia_domain_name: "{{ keystone_domain_name }}"
 octavia_project_domain_name: "{{ keystone_service_project_domain_name | default(keystone_domain_name) }}"
 octavia_project_name: "{{ keystone_service_project_name | default('service') }}"
 
-#octavia_controller_workers: "{{ (ansible_processor_vcpus + 1) // 2 }}"
+#octavia_controller_workers: "{{ (ansible_facts['processor_vcpus'] + 1) // 2 }}"
 octavia_controller_workers: 1
 #SIGNLE, ACTIVE_STANDBY
 octavia_loadbalancer_topology: ACTIVE_STANDBY

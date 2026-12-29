@@ -116,7 +116,7 @@
 - name: insert br_netfilter module
   modprobe:
     name: br_netfilter
-  when: ansible_kernel is version_compare('3.18', '>=')
+  when: ansible_facts['kernel'] is version_compare('3.18', '>=')
 
 - name: make sure br_netfilter module is loaded at boot
   lineinfile:
@@ -131,7 +131,7 @@
     name:
     - "{{ neutron_vpnaas_type }}"
     - python3-neutron-vpnaas
-  when: inventory_hostname in groups['neutron_l3'] and neutron_vpnaas_type
+  when: inventory_hostname in groups['neutron_l3'] and neutron_vpnaas_type | default('', true) | length > 0
 
 - name: install neutron server packages
   apt:

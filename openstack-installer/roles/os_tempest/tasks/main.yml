@@ -1,9 +1,9 @@
 ---
 
 - name: check for Ansible version >= 2.1
-  local_action:
-    module: assert
-    that: "{{ ansible_version.string is version_compare('2.1', '>=') }}"
+  assert:
+    that: ansible_version.string is version_compare('2.1', '>=')
+  delegate_to: localhost
   run_once: True
   become: False
 
@@ -19,7 +19,7 @@
     - python3-glanceclient
     - python3-novaclient
     - python3-neutronclient
-  when: ansible_os_family == 'Debian'
+  when: ansible_facts['os_family'] == 'Debian'
 
 - name: make sure the images directory exists
   file:

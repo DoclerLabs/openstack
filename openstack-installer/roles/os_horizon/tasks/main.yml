@@ -62,7 +62,7 @@
 - name: install additional dashboards
   apt:
     name: '{{ horizon_extra_packages }}'
-  when: horizon_extra_packages | string
+  when: horizon_extra_packages | length > 0
 
 - name: install CA certificate
   copy:
