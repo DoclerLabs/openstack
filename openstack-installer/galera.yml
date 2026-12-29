@@ -3,10 +3,20 @@
 - hosts: galera
   become: True
   max_fail_percentage: 0
+  pre_tasks:
+    - name: detect the Percona XtraDB Cluster version
+      include_role:
+        name: galera
+        tasks_from: detect
+
+    - name: remove the repositories of the other Percona XtraDB Cluster versions
+      include_role:
+        name: galera
+        tasks_from: repos
+
   roles:
     - role: apt
-      apt_extra_repos:
-        - { name: "percona", repo: "http://repo.percona.com/apt {{ ansible_distribution_release }} main", keyserver: "https://keyserver.ubuntu.com", keyid: "9334A25F8507EFA5" }
+      apt_extra_repos: "{{ galera_apt_repos }}"
 
     - galera
 
