@@ -44,7 +44,7 @@ def inventory(hostname):
     inv_source.update(yml)
 
     if hostname:
-        for group, data in inv_source.iteritems():
+        for group, data in inv_source.items():
             if data and hostname in data:
                 hostvars = data[hostname]
                 hostvars['ansible_ssh_host'] = hostvars['ip']['mgmt']
@@ -59,9 +59,10 @@ def inventory(hostname):
             host_group = sorted(expand_group(inv_source, group, 0))
             if data and 'roles' in data:
                 for role in data['roles']:
-                    inventory.setdefault(role, []).extend(host_group)
+                    inventory.setdefault(
+                        role, {'hosts': []})['hosts'].extend(host_group)
             else:
-                inventory[group] = host_group
+                inventory[group] = {'hosts': host_group}
             if data is None:
                 continue
             for host, hostvars in data.items():
