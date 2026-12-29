@@ -213,7 +213,7 @@
         item != groups['keystone'][0] and
         hostvars[item].fernet_stat.stat.isdir | default(False) and
         keystone_token_provider == 'fernet'
-  with_items: "{{ play_hosts }}"
+  with_items: "{{ ansible_play_batch }}"
 
 # Fernet key creation and distribution
 
