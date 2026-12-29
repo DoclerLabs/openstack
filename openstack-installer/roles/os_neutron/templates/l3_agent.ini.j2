@@ -146,3 +146,12 @@ availability_zone =
 {% if neutron_vpnaas_type %}
 extensions = vpnaas
 {% endif %}
+
+{% if neutron_vpnaas_type %}
+[vpnagent]
+{% if neutron_vpnaas_type == "strongswan" %}
+vpn_device_driver = neutron_vpnaas.services.vpn.device_drivers.strongswan_ipsec.StrongSwanDriver
+{% elif neutron_vpnaas_type == "openswan" %}
+vpn_device_driver = neutron_vpnaas.services.vpn.device_drivers.ipsec.OpenSwanDriver
+{% endif %}
+{% endif %}

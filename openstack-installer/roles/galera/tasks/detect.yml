@@ -1,0 +1,32 @@
+---
+
+# Determines which Percona XtraDB Cluster version this host runs, so that the
+# same role works with 5.7, 8.0 and 8.4 clusters, and keeps working after a
+# manual major version upgrade. It changes nothing, so it can be included from
+# any play before the packages are handled.
+
+- name: gather the installed packages
+  package_facts:
+    manager: apt
+
+- name: determine the installed Percona XtraDB Cluster version
+  set_fact:
+    galera_installed_version: "{{ (ansible_facts.packages[galera_installed_package][0].version | regex_replace('^[0-9]+:', '')).split('.')[0:2] | join('.') if galera_installed_package else '' }}"
+  vars:
+    galera_installed_package: "{{ galera_server_packages | select('in', ansible_facts.packages.keys() | list) | first | default('') }}"
+
+- name: select the Percona XtraDB Cluster version to configure
+  set_fact:
+    galera_version: "{{ galera_installed_version or galera_default_version }}"
+
+- name: make sure the Percona XtraDB Cluster version is supported
+  assert:
+    that: galera_version in galera_versions
+    fail_msg: >-
+      Percona XtraDB Cluster {{ galera_version }} is installed on {{ inventory_hostname }},
+      but only {{ galera_versions.keys() | list | join(', ') }} are supported
+
+- name: set the Percona XtraDB Cluster version parameters
+  set_fact:
+    galera_params: "{{ galera_versions[galera_version] }}"
+    galera_apt_repos: "{{ galera_versions[galera_version].repos }}"

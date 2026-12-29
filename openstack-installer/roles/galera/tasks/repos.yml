@@ -1,0 +1,13 @@
+---
+
+# Removes the apt repositories of the Percona XtraDB Cluster versions this host
+# doesn't run, so apt can't offer packages of another major version after a
+# manual upgrade. Needs the facts set by detect.yml.
+
+- name: remove the apt repositories of the unused Percona XtraDB Cluster versions
+  file:
+    path: /etc/apt/sources.list.d/{{ item }}.list
+    state: absent
+  with_items: "{{ galera_all_repos | difference(galera_apt_repos | map(attribute='name') | list) }}"
+  vars:
+    galera_all_repos: "{{ galera_versions | dict2items | map(attribute='value.repos') | flatten | map(attribute='name') | unique | list }}"
