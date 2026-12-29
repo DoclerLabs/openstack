@@ -132,6 +132,45 @@
         group: root
         mode: 0644
 
+- hosts: nova_controller
+  become: True
+  max_fail_percentage: 0
+  tasks:
+    - name: mask nova-api apache config
+      copy:
+        content: ''
+        dest: /etc/apache2/sites-available/nova-api.conf
+        owner: root
+        group: root
+        mode: 0644
+
+- hosts: neutron_controller
+  become: True
+  max_fail_percentage: 0
+  tasks:
+    - name: mask neutron-api apache config
+      copy:
+        content: ''
+        dest: /etc/apache2/sites-available/neutron-api.conf
+        owner: root
+        group: root
+        mode: 0644
+
+- hosts: heat
+  become: True
+  max_fail_percentage: 0
+  tasks:
+    - name: mask heat apache configs
+      copy:
+        content: ''
+        dest: /etc/apache2/sites-available/{{ item }}.conf
+        owner: root
+        group: root
+        mode: 0644
+      with_items:
+        - heat-api
+        - heat-api-cfn
+
 # Upgrade keystone all at once, since it is not supporting rolling upgrades yet
 
 - hosts: keystone
@@ -254,6 +293,7 @@
       - name: upgrade packages
         apt:
           upgrade: yes
+          dpkg_options: 'force-confold,force-confdef,force-overwrite'
 
       - name: run playbooks on the first hosts
         local_action: command ansible-playbook {{ playbook_dir }}/{{ item.playbook }} -i "{{ inventory_file }}" -l "{{ inventory_hostname }}"
@@ -366,6 +406,7 @@
       - name: upgrade packages
         apt:
           upgrade: yes
+          dpkg_options: 'force-confold,force-confdef,force-overwrite'
 
       - name: run playbooks on the other hosts
         local_action: command ansible-playbook {{ playbook_dir }}/{{ item.playbook }} -i "{{ inventory_file }}" -l "{{ inventory_hostname }}"
@@ -401,3 +442,19 @@
             state: enabled
           delegate_to: "{{ item }}"
           with_items: "{{ groups['haproxy'] }}"
+
+- hosts:
+    - neutron_controller[0]
+    - neutron_l3[0]
+  become: True
+  max_fail_percentage: 0
+  tasks:
+
+    - name: get the list of services
+      service_facts:
+
+    - name: restart neutron-openvswitch-agent
+      service:
+        name: neutron-openvswitch-agent
+        state: restarted
+      when: ansible_facts.services['neutron-openvswitch-agent.service'].state | default('') == 'running'
