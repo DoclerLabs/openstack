@@ -130,7 +130,7 @@ port_range = {{ nova_serialconsole_port_range }}
 [cinder]
 
 catalog_info = volumev3:cinderv3:internalURL
-region_name = {{ keystone_region_name }}
+os_region_name = {{ keystone_region_name }}
 {% if SSLCACertificateFile != '' %}
 cafile = {{ SSLCACertificateFile }}
 {% endif %}

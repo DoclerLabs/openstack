@@ -200,7 +200,7 @@
 
 - name: link neutron-api server
   file:
-    src: /usr/bin/neutron-api
+    src: /usr/share/neutron/neutron-api.wsgi
     dest: /var/www/cgi-bin/neutron/neutron-api
     state: link
     force: yes

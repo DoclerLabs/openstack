@@ -47,13 +47,16 @@
     - nova-serialproxy
   when: inventory_hostname in groups['nova_controller']
 
-- name: mask nova apache config
+- name: mask nova apache configs
   copy:
     content: ''
-    dest: /etc/apache2/sites-available/nova-api.conf
+    dest: /etc/apache2/sites-available/{{ item }}.conf
     owner: root
     group: root
     mode: 0644
+  with_items:
+    - nova-api
+    - nova-api-metadata
   when: inventory_hostname in groups['nova_controller']
 
 - name: mask autostarting of nova compute services
@@ -68,6 +71,7 @@
   apt:
     name:
     - nova-api
+    - nova-api-metadata
     - nova-conductor
     - nova-novncproxy
     - nova-spiceproxy

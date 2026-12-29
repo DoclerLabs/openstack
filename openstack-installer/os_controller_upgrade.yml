@@ -237,6 +237,20 @@
           state: present
         when: inventory_hostname in groups['neutron_l3']
 
+      - name: get the list of services
+        service_facts:
+
+      - name: stop the API services replaced by apache or renamed
+        service:
+          name: "{{ item }}"
+          state: stopped
+        with_items:
+          - nova-api
+          - neutron-server
+          - heat-api
+          - heat-api-cfn
+        when: ansible_facts.services[item ~ '.service'].state | default('') == 'running'
+
       - name: upgrade packages
         apt:
           upgrade: yes
@@ -334,6 +348,20 @@
           name: neutron-l3-agent
           state: present
         when: inventory_hostname in groups['neutron_l3']
+
+      - name: get the list of services
+        service_facts:
+
+      - name: stop the API services replaced by apache or renamed
+        service:
+          name: "{{ item }}"
+          state: stopped
+        with_items:
+          - nova-api
+          - neutron-server
+          - heat-api
+          - heat-api-cfn
+        when: ansible_facts.services[item ~ '.service'].state | default('') == 'running'
 
       - name: upgrade packages
         apt:

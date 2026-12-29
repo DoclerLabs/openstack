@@ -128,7 +128,7 @@
     owner: root
     group: www-data
     mode: 0440
-  notify: restart keystone
+  notify: signal apache to reload
 
 - name: install sso_callback_template.html
   copy:
