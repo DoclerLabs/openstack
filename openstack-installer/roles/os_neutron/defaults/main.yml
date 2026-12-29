@@ -35,6 +35,7 @@ neutron_stop_unused_l2_agents: False
 neutron_l2_agents_managed:
   - linuxbridge
   - openvswitch
+  - sriov
 
 nova_admin_user: nova
 nova_domain_name: "{{ keystone_domain_name }}"
