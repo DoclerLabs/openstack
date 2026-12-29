@@ -484,7 +484,7 @@ Multi-backend support can be activated by using a cinder_backends list instead o
 Neutron
 -------
 
-Neutron is the networking component. This installer implements the LinuxBridge and OpenVSwitch drivers, LBaaS, VPNaaS, FWaaS plugins and Flat, VLAN, VXLAN and GRE network segmentations.
+Neutron is the networking component. This installer implements the OpenVSwitch driver, LBaaS, VPNaaS, FWaaS plugins and Flat, VLAN, VXLAN and GRE network segmentations.
 
 A good review of the work you must do prior to running this playbook is found here: https://youtu.be/8FYgmM3tUCM
 
@@ -506,8 +506,8 @@ Settings affecting Neutron are:
 
 ::
 
-  neutron_physical_interface_driver: linuxbridge  # The mechanism driver to use.
-                                                  # 'linuxbridge' supports Flat, VLAN and VXLAN networks.
+  neutron_physical_interface_driver: openvswitch  # The mechanism driver to use.
+                                                  # 'linuxbridge' was the default before Epoxy, but Neutron has removed it.
                                                   # 'openvswitch' supports Flat, VLAN, VXLAN and GRE networks.
                                                   # For GRE and VXLAN networks, one has to specify an IP address to create the overlay network
                                                   # on that interface. Those can be specified by the ip.vxlan and ip.gre settings in the inventory.

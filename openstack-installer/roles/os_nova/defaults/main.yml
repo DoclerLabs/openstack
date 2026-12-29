@@ -116,7 +116,7 @@ nova_serialconsole_base_url: "{{ nova_console_ssl | ternary('wss','ws') }}://{{ 
 nova_serialconsole_port_range: "10000:20000"
 nova_console_keymap: en-us
 
-neutron_physical_interface_driver: linuxbridge
+neutron_physical_interface_driver: openvswitch
 neutron_physical_interface_drivers:
   - "{{ neutron_physical_interface_driver }}"
 neutron_mtu: 0
