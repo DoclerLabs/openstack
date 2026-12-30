@@ -213,8 +213,8 @@ node when the upgraded one has rejoined the cluster and is synced again.
   8. Write the configuration of the new version. The role detects the version
      from the packages installed in step 6, and the config tag limits the run to
      the configuration files, so it doesn't need a running mysqld. It also
-     disables mysqld at boot, which the packages enable, only Pacemaker may
-     start it:
+     masks the mysql service, because the units of the OpenStack services want
+     it and would start it at boot, only Pacemaker may start it:
 
   ::
 

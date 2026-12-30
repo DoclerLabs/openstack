@@ -113,9 +113,10 @@
   tags: config
 
 - name: ensure mysql is running if not configured yet
-  service:
+  systemd:
     name: mysql
     state: started
+    masked: no
   when: galera_stat.rc != 1
 
 - name: set up mysql root password
@@ -269,10 +270,26 @@
   delay: 10
   until: "'Primary' in mysql_result.stdout"
 
-- name: make sure mysql is disabled at boot
-  service:
+- name: make sure only pacemaker starts mysql
+  systemd:
     name: mysql
     enabled: no
+    masked: yes
+  tags: config
+
+- name: check if the mysqld apparmor profile exists
+  stat:
+    path: /etc/apparmor.d/usr.sbin.mysqld
+  register: galera_apparmor_profile
+  tags: config
+
+- name: repair the mysqld apparmor profile broken by the percona package
+  replace:
+    path: /etc/apparmor.d/usr.sbin.mysqld
+    regexp: '^}\n+# Allow access to PXC telemetry directory\n(?:  /usr/local/percona/telemetry/pxc/.*\n)+'
+    replace: ''
+  when: galera_apparmor_profile.stat.exists
+  notify: reload apparmor for mysqld
   tags: config
 
 - name: add mysqlchk to /etc/services

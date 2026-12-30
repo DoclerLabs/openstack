@@ -18,3 +18,8 @@
   service:
     name: rsyslog
     state: restarted
+
+- name: reload apparmor for mysqld
+  service:
+    name: apparmor
+    state: reloaded
