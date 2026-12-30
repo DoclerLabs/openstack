@@ -1,7 +1,9 @@
 ---
 
-apt_repos:
+apt_cloudarchive_repos:
   - { name: "cloudarchive-gazpacho", repo: "http://ubuntu-cloud.archive.canonical.com/ubuntu noble-updates/gazpacho main", keyserver: "https://keyserver.ubuntu.com", keyid: "5EDB1B62EC4926EA"}
+
+apt_repos: "{{ (ansible_facts['distribution_release'] == 'noble') | ternary(apt_cloudarchive_repos, []) }}"
 
 apt_extra_repos: []
 

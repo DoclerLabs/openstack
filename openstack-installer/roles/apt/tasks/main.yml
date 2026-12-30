@@ -1,3 +1,8 @@
+- name: get the distribution release
+  setup:
+    gather_subset: min
+  when: ansible_facts['distribution_release'] is not defined
+
 - name: setup apt repo(s)
   copy:
     content: "deb [signed-by=/etc/apt/keyrings/{{ item.keyid }}.asc] {{ item.repo }}\n"
