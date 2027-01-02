@@ -7,7 +7,7 @@
     - apt
 
     - role: hosts
-      hosts: "{{ groups['rabbitmq'] }}"
+      etc_hosts: "{{ groups['rabbitmq'] }}"
 
     - role: rabbitmq
       rabbitmq_hosts: "{{ groups['rabbitmq'] }}"

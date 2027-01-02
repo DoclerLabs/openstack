@@ -19,6 +19,6 @@
     - apt
 
     - role: hosts
-      hosts: "{{ groups['pacemaker'] }}"
+      etc_hosts: "{{ groups['pacemaker'] }}"
 
     - pacemaker

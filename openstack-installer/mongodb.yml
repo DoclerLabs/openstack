@@ -7,6 +7,6 @@
     - apt
 
     - role: hosts
-      hosts: "{{ groups['mongodb'] }}"
+      etc_hosts: "{{ groups['mongodb'] }}"
 
     - mongodb

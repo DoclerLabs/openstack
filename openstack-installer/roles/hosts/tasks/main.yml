@@ -9,4 +9,4 @@
     regexp: ^{{ hostvars[item].ip.mgmt }}\s.*$
     line: '{{ hostvars[item].ip.mgmt }} {{ item }}'
     state: present
-  with_items: "{{ hosts }}"
+  with_items: "{{ etc_hosts }}"

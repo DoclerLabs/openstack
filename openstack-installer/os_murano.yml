@@ -28,7 +28,7 @@
     - apt
 
     - role: hosts
-      hosts: "{{ groups['murano_rabbitmq'] }}"
+      etc_hosts: "{{ groups['murano_rabbitmq'] }}"
 
     - role: rabbitmq
       rabbitmq_hosts: "{{ groups['murano_rabbitmq'] }}"
