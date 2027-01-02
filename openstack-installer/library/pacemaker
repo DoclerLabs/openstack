@@ -212,14 +212,29 @@ class PrimitiveParser(BaseParser):
 
         return ret
 
+    def _ops(self, ops):
+        return [(re.sub(r'\d+$', '', name),
+                 {k: re.sub(r'^(\d+)s$', r'\1', v) for k, v in attrs.items()})
+                for name, attrs in ops.items()]
+
+    def _has_ops(self, ops):
+        current = self._ops(self.cib.get('op', {}))
+        return all(any(name == cur_name and attrs.items() <= cur_attrs.items()
+                       for cur_name, cur_attrs in current)
+                   for name, attrs in self._ops(ops))
+
     def is_same(self, obj):
-        if len(obj) + 2 != len(self.cib) and not self.partial_compare:
+        ignored = 1 if 'op' in self.cib and 'op' not in obj else 0
+        if len(obj) + 2 + ignored != len(self.cib) and not self.partial_compare:
             return False
         for key, value in obj.items():
             if key not in self.cib.keys():
                 return False
             if key == 'type':
                 if not value.endswith(self.cib.get(key)):
+                    return False
+            elif key == 'op':
+                if not self._has_ops(value):
                     return False
             else:
                 if value != self.cib.get(key):

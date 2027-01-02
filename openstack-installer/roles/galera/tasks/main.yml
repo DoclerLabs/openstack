@@ -186,6 +186,13 @@
     mode: 0755
   notify: cleanup galera resource
 
+- name: check if galera is configured as a master-slave resource
+  command: crm configure show ms_galera
+  register: galera_ms_resource
+  failed_when: False
+  changed_when: False
+  run_once: True
+
 - name: create shadow CIB database
   command: crm_shadow --create shadowcib -b --force
   changed_when: False
@@ -213,10 +220,10 @@
            timeout: "120"
            interval: "0"
         monitor:
-           role: "Master"
+           role: "{{ (galera_ms_resource.stdout is match('ms ')) | ternary('Master', 'Promoted') }}"
            interval: "20"
         monitor1:
-           role: "Slave"
+           role: "{{ (galera_ms_resource.stdout is match('ms ')) | ternary('Slave', 'Unpromoted') }}"
            interval: "30"
 
       params:
@@ -242,6 +249,23 @@
          target-role: Started
          master-max: "{{ groups['galera'] | length }}"
     shadow: shadowcib
+  when: galera_ms_resource.stdout is match('ms ')
+  notify: commit shadow cib
+  run_once: True
+
+- name: install promotable galera pacemaker service
+  pacemaker:
+    action: clone
+    name: ms_galera
+    params:
+      rsc: p_galera
+      meta:
+         target-role: Started
+         promotable: "true"
+         promoted-max: "{{ groups['galera'] | length }}"
+         interleave: "true"
+    shadow: shadowcib
+  when: galera_ms_resource.stdout is not match('ms ')
   notify: commit shadow cib
   run_once: True
 
