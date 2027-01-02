@@ -31,7 +31,7 @@
         msg:
           - "WARNING: linuxbridge is used on: {{ linuxbridge_hosts | join(', ') }}"
           - "Neutron has removed the linuxbridge driver in Epoxy, the instances on these hosts will lose their network."
-          - "Convert them to openvswitch with the caracal branch first, see docs/upgrade.rst."
+          - "Convert them to openvswitch with the caracal branch first, see docs/upgrade-epoxy.rst."
           - "Type 'yes' and press Enter to continue anyway, anything else stops the upgrade."
       run_once: True
       when: linuxbridge_hosts | length > 0
