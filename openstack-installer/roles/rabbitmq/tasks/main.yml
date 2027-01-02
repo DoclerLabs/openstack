@@ -60,25 +60,25 @@
   service:
     name: rabbitmq-server
     state: started
-  when: inventory_hostname == rabbitmq_hosts[0]
+  when: inventory_hostname == rabbitmq_hosts[0] and not rabbitmq_start_together
 
 - name: wait for the first rabbitmq server
   wait_for:
     host: '{{ rabbitmq_listen_addresses[0] }}'
     port: 5672
-  when: inventory_hostname == rabbitmq_hosts[0]
+  when: inventory_hostname == rabbitmq_hosts[0] and not rabbitmq_start_together
 
 - name: ensure all rabbitmq servers are started
   service:
     name: rabbitmq-server
     state: started
-  when: inventory_hostname !=rabbitmq_hosts[0]
+  when: inventory_hostname != rabbitmq_hosts[0] or rabbitmq_start_together
 
 - name: wait for the rabbitmq servers
   wait_for:
     host: '{{ rabbitmq_listen_addresses[0] }}'
     port: 5672
-  when: inventory_hostname != rabbitmq_hosts[0]
+  when: inventory_hostname != rabbitmq_hosts[0] or rabbitmq_start_together
 
 - name: ensure the default vhost contains the HA policy
   rabbitmq_policy:
